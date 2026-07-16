@@ -81,3 +81,10 @@ To fully integrate the fabric into the TANTRA Phase V execution runtime:
 2. **Kanishk:** Seed the `SolverRegistry` with the current library of operational solvers (Google OR-Tools, Qiskit QAOA).
 3. **MDU:** Officially own and lock down updates to `solver_contract.schema.json`.
 4. **InsightFlow:** Wrap the `.execute()` command in a telemetry hook for real-time operational dashboarding.
+
+## 10. BCAB/BCAES Canonical Integration Deliverables
+As part of the canonical integration into the ecosystem, the following artifacts have been created:
+- `CAPABILITY_REGISTRY.md`: Registers the Fabric as a core capability.
+- `PLATFORM_SERVICE_SPEC.md`: Defines the Platform Service API boundary (`Optimization.SolverFabric.v1`).
+- `runtime_flow.md`: Sequence diagram of the execution cycle.
+- `review_packets/`: Contains runtime execution logs and evidence of registration and test execution.

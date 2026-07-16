@@ -1,7 +1,7 @@
 # Universal Solver Fabric
 
 ## 1. Overview
-The Universal Solver Fabric is the foundational optimization infrastructure of the BHIV Sovereign Optimization Capability under TANTRA Phase V. It serves as an agnostic execution layer allowing optimization technologies (classical, quantum, heuristic, evolutionary) to participate within the BHIV ecosystem through governed capability contracts.
+The Universal Solver Fabric is the foundational optimization infrastructure of the BHIV Sovereign Optimization Capability under TANTRA Phase V. It serves as an agnostic execution layer allowing optimization technologies (classical, quantum, heuristic, evolutionary) to participate within the BHIV ecosystem through governed capability contracts. As defined by the BCAB/BCAES canonical model, it is deployed as a **Platform Service Capability** (`Optimization.SolverFabric.v1`), strictly decoupling domain formulation from deterministic execution.
 
 ## 2. Solver Lifecycle
 

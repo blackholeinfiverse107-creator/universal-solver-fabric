@@ -39,6 +39,13 @@ compatible = registry.compatibility_lookup(required_problem_type="QUBO")
 print(compatible)
 ```
 
-## Architecture
+## Architecture & Integration
 
 Please refer to `UNIVERSAL_SOLVER_FABRIC.md` for complete architecture diagrams, lifecycles, and failure modes.
+
+### BCAB/BCAES Capability Integration
+
+The Universal Solver Fabric is formally registered as a **Platform Service** capability within the Sovereign Optimization domain.
+For canonical registry details, see `CAPABILITY_REGISTRY.md`.
+For the platform service specification, see `PLATFORM_SERVICE_SPEC.md`.
+For the runtime integration sequence, see `runtime_flow.md`.
