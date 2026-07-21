@@ -1,54 +1,55 @@
 # Runtime Flow: Universal Solver Fabric
 
-This document details the canonical runtime path for executing an optimization request through the Universal Solver Fabric, deployed as a Platform Service.
+This document details the canonical runtime path for executing an optimization request through the Universal Solver Fabric, deployed as a Platform Service within the TANTRA ecosystem.
 
 ## Canonical Runtime Path
 
-The execution flow enforces strict separation between domain logic (the consumer application) and execution logic (the solver fabric).
+The execution flow enforces strict separation between domain logic and execution logic. The fabric remains a participant, not an orchestrator.
 
-1. **User Request**: An authorized consumer (e.g., Domain Application) initiates an optimization task.
-2. **Platform Service API**: The request hits the `Optimization.SolverFabric.v1` Platform Service endpoint (`POST /execute`).
-3. **Universal Solver Fabric**: The service validates the incoming payload against capability schemas and passes it to the fabric orchestrator.
-4. **Solver Selection Engine**: The fabric queries the Selection Engine to deterministically rank registered solvers capable of handling the problem schema.
-5. **Execution Adapter**: The highest-ranked active solver's specific adapter is invoked, binding the agnostic problem variables to the underlying engine's specific format.
-6. **Execution & Evidence**: The engine executes the optimization. The adapter captures the result, convergence state, and generates cryptographic or deterministic evidence of the execution.
-7. **Replay Metadata & Observability**: Telemetry is emitted, and the response is wrapped with replay metadata (e.g., seeds and versions) guaranteeing exact reproducibility before returning to the user.
+The required execution path is:
+1. **User Intent**: The user's goal is formulated.
+2. **Product**: The product layer captures the intent and forms a request.
+3. **Platform Service**: The request hits the `Optimization.SolverFabric.v1` endpoint.
+4. **Universal Solver Fabric**: The fabric receives the request and coordinates the solver lifecycle.
+5. **Solver Registry**: The fabric queries the registry for registered capabilities.
+6. **Solver Selection**: The selection engine deterministically ranks and selects the best solver.
+7. **Execution Adapter**: The selected solver's adapter binds the agnostic problem to a specific format.
+8. **Execution Infrastructure**: The underlying execution engine runs the optimization.
+9. **Evidence**: Replay-safe cryptographic and deterministic evidence is generated.
+10. **Replay**: Replay IDs and metadata are attached for future reproduction.
+11. **Observability**: Telemetry and execution traces are emitted.
+12. **Knowledge**: The execution context is made available for future executions and learning.
 
 ## Sequence Diagram
 
 ```mermaid
 sequenceDiagram
-    participant User as Consumer / User Application
-    participant PS as Platform Service (API)
+    participant UI as User Intent
+    participant Prod as Product
+    participant PS as Platform Service
     participant Fabric as Universal Solver Fabric
-    participant SE as Solver Selection Engine
+    participant Reg as Solver Registry
+    participant Sel as Solver Selection
     participant Adapter as Execution Adapter
-    participant Engine as Optimization Engine (e.g. Qiskit, OR-Tools)
-    
-    User->>PS: POST /execute (Problem Payload)
-    activate PS
-    PS->>Fabric: Validate Request Schema
-    activate Fabric
-    
-    Fabric->>SE: select_solvers(constraints, problem_type)
-    activate SE
-    SE-->>Fabric: Ranked List of Compatible Solvers
-    deactivate SE
-    
-    Fabric->>Adapter: bind_and_execute(ProblemPayload)
-    activate Adapter
-    Adapter->>Engine: Translate & Execute
-    activate Engine
-    Engine-->>Adapter: Raw Result + Telemetry
-    deactivate Engine
-    
-    Adapter->>Adapter: Generate Evidence & Replay Metadata
-    Adapter-->>Fabric: Standardized Response (Solution + Metadata)
-    deactivate Adapter
-    
+    participant Infra as Execution Infrastructure
+    participant Evid as Evidence & Replay
+    participant Obs as Observability & Knowledge
+
+    UI->>Prod: Formulate Goal
+    Prod->>PS: Request Optimization
+    PS->>Fabric: POST /execute
+    Fabric->>Reg: Query Capabilities
+    Reg-->>Fabric: Available Solvers
+    Fabric->>Sel: Rank & Select
+    Sel-->>Fabric: Selected Solver
+    Fabric->>Adapter: Bind Problem
+    Adapter->>Infra: Execute
+    Infra-->>Adapter: Raw Result
+    Adapter->>Evid: Generate Evidence & Replay Metadata
+    Evid-->>Adapter: Verified Result
+    Adapter->>Obs: Emit Telemetry & Knowledge
+    Adapter-->>Fabric: Standardized Response
     Fabric-->>PS: Response Object
-    deactivate Fabric
-    
-    PS-->>User: 200 OK (Solution + Confidence + Replay Metadata)
-    deactivate PS
+    PS-->>Prod: Solution Delivered
+    Prod-->>UI: Intent Satisfied
 ```
